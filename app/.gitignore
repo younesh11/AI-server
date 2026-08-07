@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+# model weights are downloaded, never committed (also >100MB, GitHub would reject)
+data/*.gguf

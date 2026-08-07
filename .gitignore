@@ -1,0 +1,7 @@
+# This repository tracks only the two backend services (app + lesson-service).
+# Everything else in this folder (Unity project, envs, zips, scratch) is excluded.
+/*
+!/.gitignore
+!/README.md
+!/app/
+!/lesson-service/

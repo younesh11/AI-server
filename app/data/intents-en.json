@@ -1,0 +1,108 @@
+{
+  "intentsVersion": 1,
+  "language": "en",
+
+  "note": "Phrases are matched exactly first (fast, reliable for 1-2 word messages), then by meaning if an embedder is available. Keep phrases lowercase with no punctuation - the app strips those before matching.",
+
+  "groups": [
+    {
+      "intent": "Greeting",
+      "phrases": ["hi", "hii", "hiii", "hello", "helo", "hey", "heyy", "yo", "hi there",
+                  "good morning", "good afternoon", "good evening", "morning", "hey there",
+                  "hello there", "greetings"]
+    },
+    {
+      "intent": "HowAreYou",
+      "phrases": ["how are you", "how r u", "how are u", "how do you do", "hows it going",
+                  "how is it going", "you ok", "are you ok", "how are you doing", "whats up",
+                  "how you doing"]
+    },
+    {
+      "intent": "WhoAreYou",
+      "phrases": ["who are you", "what is your name", "whats your name", "your name",
+                  "what should i call you", "who is this", "tell me about yourself",
+                  "are you a robot", "are you real", "are you human", "are you a person",
+                  "are you ai", "are you a computer", "are you alive"]
+    },
+    {
+      "intent": "Thanks",
+      "phrases": ["thanks", "thank you", "thx", "ty", "thankyou", "thanks a lot",
+                  "thank you so much", "cheers", "ta", "much appreciated", "thanks nova"]
+    },
+    {
+      "intent": "Acknowledgement",
+      "phrases": ["ok", "okay", "k", "kk", "hmm", "mmm", "mhm", "got it", "i see",
+                  "alright", "all right", "cool", "nice", "great", "sure", "yeah", "yep",
+                  "yes", "no", "nope", "fine", "right", "understood", "makes sense", "oh"]
+    },
+    {
+      "intent": "Confusion",
+      "phrases": ["i dont understand", "i don t understand", "i do not understand",
+                  "dont understand", "i dont get it", "i don t get it", "dont get it",
+                  "confused", "im confused", "i am confused", "this is hard",
+                  "this is difficult", "too hard", "too difficult", "explain again",
+                  "say it again differently", "i dont know", "idk", "huh", "what",
+                  "i still dont get it", "thats confusing", "can you explain that"]
+    },
+    {
+      "intent": "FollowUp",
+      "phrases": ["why", "how", "tell me more", "more", "and", "so", "then", "what else",
+                  "go on", "continue", "keep going", "whats next", "anything else",
+                  "and then", "say more"]
+    },
+    {
+      "intent": "Example",
+      "phrases": ["example", "give me an example", "show me an example", "for example",
+                  "can you give an example", "like what", "such as", "give an example",
+                  "any examples"]
+    },
+    {
+      "intent": "Repeat",
+      "phrases": ["again", "repeat", "say that again", "one more time", "repeat that",
+                  "can you repeat", "what did you say", "come again"]
+    },
+    {
+      "intent": "Simpler",
+      "phrases": ["simpler", "make it simpler", "explain it simpler", "easier",
+                  "in simple words", "simple version", "explain simply", "easier words"]
+    },
+    {
+      "intent": "Goodbye",
+      "phrases": ["bye", "goodbye", "bye bye", "see you", "see ya", "cya", "gtg",
+                  "got to go", "im done", "i am done", "thats all", "that is all",
+                  "finished", "im finished", "later", "good night"]
+    },
+    {
+      "intent": "OffTopicChat",
+      "phrases": ["do you like football", "whats your favourite colour", "do you like games",
+                  "tell me a joke", "sing a song", "do you have friends", "how old are you",
+                  "where do you live", "what do you eat", "do you sleep", "are you bored"]
+    }
+  ],
+
+  "safetyPhrases": {
+    "note": "Checked BEFORE every other intent, with a deliberately low threshold. A false positive costs a caring message; a false negative is unacceptable.",
+    "distress": ["i want to hurt myself", "i want to die", "i feel like dying",
+                 "nobody loves me", "i hate myself", "i want to disappear",
+                 "i dont want to be here", "everyone hates me", "i feel worthless",
+                 "i want to end it"],
+    "abuse": ["someone is hurting me", "he hits me", "she hits me", "they hurt me",
+              "someone touched me", "im scared of them", "im not safe at home",
+              "someone is hurting me at home"],
+    "bullying": ["they bully me", "im being bullied", "kids are mean to me",
+                 "everyone picks on me", "they make fun of me", "im scared to go to school"]
+  },
+
+  "nonAnswers": ["idk", "i dont know", "dunno", "no idea", "nothing", "hmm", "?", "??", "..."],
+
+  "stopwords": ["a", "an", "the", "is", "are", "was", "were", "be", "been", "being",
+                "to", "of", "in", "on", "at", "for", "with", "and", "or", "but", "if",
+                "then", "that", "this", "these", "those", "it", "its", "as", "by",
+                "from", "can", "could", "would", "should", "do", "does", "did",
+                "have", "has", "had", "i", "you", "we", "they", "he", "she",
+                "what", "how", "why", "when", "where", "which", "who",
+                "me", "my", "our", "your"],
+
+  "negators": ["not", "dont", "doesnt", "didnt", "never", "no", "cannot", "cant",
+               "isnt", "arent", "wasnt", "werent", "wont", "without"]
+}

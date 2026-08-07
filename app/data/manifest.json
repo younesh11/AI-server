@@ -1,0 +1,30 @@
+{
+  "topicTitle": "Building fair AI - Ethics by design",
+  "topicId": "d4fb4d34-023f-421d-8761-ace599d53b6e",
+  "packs": [
+    {
+      "readingLevel": "high_reading_level",
+      "file": "pack-high_reading_level.json",
+      "documents": 51,
+      "bytes": 491342,
+      "embeddingDimensions": 384,
+      "packChecksumSha256": "3761653096bec1a9383931f3cd5e87b1208148b96c87c3f67801d58aff68e4dd"
+    },
+    {
+      "readingLevel": "mid_reading_level",
+      "file": "pack-mid_reading_level.json",
+      "documents": 51,
+      "bytes": 491385,
+      "embeddingDimensions": 384,
+      "packChecksumSha256": "b90c3eb94a49d32004d31c87f6137010ddb5ed4b39e995d6652326c1366a8cc7"
+    },
+    {
+      "readingLevel": "low_reading_level",
+      "file": "pack-low_reading_level.json",
+      "documents": 51,
+      "bytes": 491313,
+      "embeddingDimensions": 384,
+      "packChecksumSha256": "87db4e04b23836e448f33553fdefdd2594fba0838f4d11c20a9810eb02988e1d"
+    }
+  ]
+}

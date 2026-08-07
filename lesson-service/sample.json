@@ -1,0 +1,91 @@
+{
+  "id": "397fd872-d172-4b93-8feb-7e236ac33a1e",
+  "title": "CD-AI-1: Understanding AI and Its role in education",
+  "subject": "Year 11",
+  "lessonSections": [
+    {
+      "id": "d64047d7-147e-4d63-9b7c-0cd37136dbb8",
+      "title": "What is Artificial Intelligence (AI)?",
+      "sectionIndex": 0,
+      "sectionContents": [
+        {
+          "id": "bbd9adcf-ee32-4c8c-98c5-663cbcf14558",
+          "readingLevel": "high_reading_level",
+          "paragraphDeltaJson": "[{\"insert\":{\"image\":\"images/7cbd6c6c.png\"}},{\"insert\":\"\\n\"},{\"insert\":\"Teaching content\",\"attributes\":{\"bold\":true}},{\"insert\":\"\\nArtificial Intelligence (AI) is the branch of computer science that enables machines to perform tasks that typically require human intelligence such as recognising patterns, solving problems, or making predictions. Unlike traditional programmes that follow fixed instructions, AI systems can adapt and learn from experience using data. In essence, AI uses algorithms to \u201ctrain\u201d itself to make informed decisions or generate responses that seem intelligent. \\n\\nIn education, AI can support both teachers and learners. It is used in applications like intelligent tutoring systems, automatic essay scoring, and chatbots that answer students\u2019 questions. These tools can save teachers time and provide personalised learning experiences. However, AI systems are not creative or empathetic; they only replicate patterns found in their data. \\n\\nIt\u2019s important to understand that AI is designed by humans and therefore reflects human choices, assumptions, and sometimes biases. Teachers play a crucial role in making sure AI serves educational goals responsibly and supports, not replaces, human learning and connection. \\\\\\n\\n\"},{\"insert\":\"Key points\",\"attributes\":{\"bold\":true}},{\"insert\":\"\\nSo, the key points for this section are:  \\nAI allows machines to mimic human intelligence. \\nIt can assist teachers but cannot replace them. \\nAI reflects human design and data biases.\\n\\n\"},{\"insert\":\"Story version\",\"attributes\":{\"bold\":true}},{\"insert\":\"\\nA teacher uploads student essays into an AI grading system. The programme quickly returns scores but misses creativity and context. The teacher realises that while AI saves time, it lacks the nuanced understanding that only a human educator can provide. \\n\\nRemember you can ask me questions if you have doubts.\\n\"}]",
+          "openQuestions": [
+            {
+              "uiId": "2f1a5ac9",
+              "question": "Why is human oversight necessary when using AI?",
+              "answer": "Because AI can make mistakes or reflect human bias and lacks empathy or contextual understanding",
+              "hint": "Think about bias and judgment"
+            }
+          ],
+          "mcqs": [
+            {
+              "uiId": "bf4f49ce",
+              "question": "AI is best described as:",
+              "correctOptionUiId": "91db42bc",
+              "options": [
+                {"uiId": "6152c179", "textValue": "Hardware automation"},
+                {"uiId": "f7a7a6e3", "textValue": "Software that follows fixed rules only "},
+                {"uiId": "91db42bc", "textValue": "Machines performing human-like task"},
+                {"uiId": "b355f198", "textValue": "Robots with emotion"}
+              ]
+            }
+          ],
+          "trueFalseQuestions": [
+            {
+              "uiId": "961b84cc",
+              "question": "Artificial Intelligence systems are capable of human-like understanding and creativity because they can adapt their behaviour after processing new data",
+              "hint": "While AI systems can adapt by identifying patterns in data, they do not understand or create in a human sense. They generate outputs based on statistical relationships, not conscious reasoning, creativity, or lived experience. Adaptation does not equal understanding.",
+              "options": [
+                {"uiId": "a5403d88", "label": "True", "isCorrect": false},
+                {"uiId": "3099298e", "label": "False", "isCorrect": true}
+              ]
+            }
+          ],
+          "matchFollowingQuestions": [
+            {
+              "uiId": "faab82d2",
+              "question": "Match the items in Column A with items in Column B",
+              "pairs": [
+                {"leftText": "AI systems reflect human values because they are ", "rightText": "designed and trained by people"},
+                {"leftText": " AI differs from traditional programs because it can ", "rightText": "learn from data and adapt over time "},
+                {"leftText": "One limitation of AI in education is that it cannot", "rightText": "demonstrate empathy or moral judgment "}
+              ]
+            }
+          ],
+          "orderingQuestions": [
+            {
+              "uiId": "dfe6ff6e",
+              "question": "Put these steps in the correct order to show how an AI grading system works in a classroom.",
+              "items": [
+                {"textValue": "Students submit their essays", "correctPosition": 1},
+                {"textValue": "AI analyses essays using learned patterns", "correctPosition": 2},
+                {"textValue": "AI generates scores and feedback", "correctPosition": 3},
+                {"textValue": "Teacher reviews and adjust the results", "correctPosition": 4}
+              ]
+            }
+          ],
+          "fillInBlanksQuestions": [
+            {
+              "uiId": "ce6d7a80",
+              "segments": [
+                {"type": "text", "value": "Artificial Intelligence allows machines to perform tasks that normally require human "},
+                {"type": "blank", "correctAnswer": "intelligence"},
+                {"type": "text", "value": ".such as recognising patterns and solving problems. However, AI lacks"},
+                {"type": "blank", "correctAnswer": "empathy"},
+                {"type": "text", "value": "and relies entirely on data and human "},
+                {"type": "blank", "correctAnswer": "design"}
+              ],
+              "bankWords": ["intelligence", "experience", "empathy", "design"]
+            }
+          ],
+          "wordQuestQuestions": [
+            {"uiId": "08961ae9", "instructions": "Find the words in the grid.", "words": ["AI", "DATA", "MACHINES"]}
+          ]
+        }
+      ]
+    }
+  ]
+}
