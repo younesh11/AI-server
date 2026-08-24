@@ -1,107 +1,101 @@
-# AI Teacher — backend services
+# AI Teacher — backend wrapper
 
-Two small FastAPI services that feed the offline AI‑Teacher Unity client.
+The **`app/`** service (port **8000**) is the single backend the Unity client talks to.
+It is an **authenticating proxy**: the client sends no credentials and no Bearer token —
+the wrapper logs in with the service account, forwards each request to the real content
+backend, and passes the response straight back. It also serves the chat's own assets
+(persona, intents, and the two on‑device model files) locally.
 
-| Service | Port | Role |
-|---|---|---|
-| **`app/`** | **8000** | Mock **offline‑AI pack API** — serves lesson packs, persona, intents, and the two on‑device models (embedding + answer LLM). This is the endpoint the Unity client talks to. |
-| **`lesson-service/`** | **8001** | **Live lesson builder** — logs into the OIEdu content API, converts a topic into a retrieval **pack** (sections, documents, embeddings). |
+> The goal is to make the Unity side trivial: **one base URL, no auth, packs verbatim.**
+> The client only implements UI + the on‑device retrieval described in
+> [`RETRIEVAL_CHAT_API.md`](RETRIEVAL_CHAT_API.md).
 
-> Model weights (`*.gguf`) and virtual‑envs are **not** committed (they're large / downloadable). See [Models](#models).
+| Piece | Role |
+|---|---|
+| **`app/`** (:8000) | Auth proxy over the backend (topics, pack, generations, readiness) **+** local persona / intents / model manifests. **This is what Unity talks to.** |
+| `lesson-service/` (:8001) | Legacy v2 pack builder. Superseded by the proxy; kept for reference only. |
+
+Model weights (`*.gguf`) and virtual‑envs are **not** committed (large / downloadable).
+See [Models](#models).
 
 ---
 
-## Requirements
-
-- Python 3.10+
-- `pip install fastapi "uvicorn[standard]" httpx`
-
----
-
-## 1. `app/` — pack API (port 8000)
+## Run it
 
 ```bash
 cd app
-pip install fastapi "uvicorn[standard]"
+pip install -r requirements.txt
+
+# service-account credentials (never hard-coded / committed - provided separately)
+export OIEDU_EMAIL="you@example.com"
+export OIEDU_PASSWORD="your-password"
+# optional override (defaults to the release backend):
+# export OIEDU_BASE="https://d17au5u0ma5gfz.cloudfront.net/api/v1"
+
 uvicorn server:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Serves the files in `app/data/` (packs, persona, intents, models).
-
-**Endpoints**
-
-| Method & path | What it returns |
-|---|---|
-| `GET /health` | status + which packs / models are present |
-| `GET /offline-ai/topics` | the topic(s) in the manifest |
-| `GET /offline-ai/topics/{topicId}/readiness?readingLevel=` | cheap "is the pack ready" probe |
-| `GET /offline-ai/topics/{topicId}/pack?readingLevel=` | **the pack** (served verbatim so the checksum holds) |
-| `POST /offline-ai/topics/{topicId}/generations` | mock generation job (returns `completed`) |
-| `GET /offline-ai/generations/{id}` | poll a generation job |
-| `GET /offline-ai/persona?language=en` | the chat's voice |
-| `GET /offline-ai/intents?language=en` | intent phrases |
-| `GET /offline-ai/languages` | available persona languages |
-| `GET /offline-ai/models/query-embedding/manifest` · `/artifact` | MiniLM embedding model (manifest + download) |
-| `GET /offline-ai/models/answer-llm/manifest` · `/artifact` | LFM2.5‑230M answer model (manifest + download) |
-
-**Try it**
+Check it:
 ```bash
-curl localhost:8000/health
-curl localhost:8000/offline-ai/models/answer-llm/manifest
-curl "localhost:8000/offline-ai/topics/TOPIC_ID/pack?readingLevel=high_reading_level"
+curl localhost:8000/health              # upstream + auth state
+curl localhost:8000/offline-ai/topics   # the lessons assigned to the account
 ```
 
-`readingLevel` ∈ `low_reading_level` · `mid_reading_level` · `high_reading_level`.
-Override the data folder with `PACK_DIR=/path uvicorn server:app ...`.
+> A phone/device needs your machine's LAN IP, e.g. `http://192.168.1.42:8000`.
 
 ---
 
-## 2. `lesson-service/` — live pack builder (port 8001)
+## Endpoints the client uses
 
-Needs OIEdu content‑API credentials (set as env vars — never hard‑code them).
+**Retrieval API** — proxied to the backend, behave exactly as
+[`RETRIEVAL_CHAT_API.md`](RETRIEVAL_CHAT_API.md) §3 describes:
 
-```bash
-cd lesson-service
-pip install -r requirements.txt
-
-export OIEDU_EMAIL="you@example.com"
-export OIEDU_PASSWORD="your-password"
-# optional: export OIEDU_BASE="https://dashboard-api.oiedu.co.uk/api/v1"
-
-uvicorn lesson_server:app --host 0.0.0.0 --port 8001 --reload
-```
-
-**Endpoints**
-
-| Method & path | What it returns |
+| Method & path | Returns |
 |---|---|
-| `GET /health` | upstream URL, auth state, cache |
-| `GET /lesson/topics` | every topic this account can open |
-| `GET /lesson/courses` | topics grouped by org / course |
-| `GET /lesson/topics/{id}/readiness?readingLevel=` | probe before downloading the pack |
-| `GET /lesson/topics/{id}/sections?readingLevel=` | the section tree (titles + summaries) |
-| `GET /lesson/topics/{id}/pack?readingLevel=` | **the built pack** (sections, documents, embeddings) |
-| `GET /lesson/topics/{id}/embeddings?readingLevel=` | embedding coverage / dims |
-| `GET /debug/sections/{id}` | how separable the section vectors are |
-| `GET /debug/embeddings-raw/{id}` | why rows fail to parse |
-| `GET /debug/login` | raw (redacted) login response |
+| `GET /offline-ai/topics` | the lessons **assigned** to the account (topic picker) |
+| `GET /offline-ai/topics/{id}/pack?readingLevel=` | the v1 pack — **200** (verbatim bytes) / **304** (with `If-None-Match`) / **409** (needs generation) |
+| `POST /offline-ai/topics/{id}/generations` | build a pack after a 409 |
+| `GET /offline-ai/generations/{id}` | poll a generation |
+| `GET /offline-ai/topics/{id}/readiness?readingLevel=` | is a pack available? |
 
-Add `?refresh=true` to bypass the 5‑minute cache.
+**Chat assets** — served locally by this app:
 
-**Try it**
-```bash
-curl localhost:8001/health
-curl localhost:8001/lesson/topics
-curl "localhost:8001/lesson/topics/TOPIC_ID/pack?readingLevel=high_reading_level"
-```
+| Method & path | Returns |
+|---|---|
+| `GET /offline-ai/persona?language=en` | the teacher's voice |
+| `GET /offline-ai/intents?language=en` | intent phrases + safety lexicon seed |
+| `GET /offline-ai/languages` | available persona languages |
+| `GET /offline-ai/models/query-embedding/manifest` · `/artifact` | MiniLM embedding model (GGUF) |
+| `GET /offline-ai/models/answer-llm/manifest` · `/artifact` | LFM2.5‑230M answer model (GGUF) |
+| `GET /health` | upstream URL, credential + auth state, local assets present |
 
-> Note: embeddings currently exist only for `high_reading_level` on the dev backend; low/mid packs build fine but come back without vectors (the client falls back to keyword search).
+`readingLevel` ∈ `low_reading_level` · `mid_reading_level` · `high_reading_level`.
+
+Notes for the client:
+- **Read the pack body as raw text** and verify `packChecksumSha256` (§4.5) before trusting it.
+- Send `If-None-Match: "sha256-<cached checksum>"` to get a **304**; treat **409** as
+  "trigger generation, then poll", not as an error.
+- The embedding manifest is **GGUF‑shaped** (not the ONNX form in §3.5) — parity, not the
+  runtime, guarantees ranking. See the reference client's parity gate.
+
+---
+
+## Handoff to the Unity developer
+
+- **Integration contract:** [`RETRIEVAL_CHAT_API.md`](RETRIEVAL_CHAT_API.md) — the pack
+  schema (§4), checksum (§4.5), the 200/304/409 + generation flow (§5), and the on‑device
+  ranking / answer‑selection algorithm (§6).
+- **Reference implementation:** the `ai-teacher` Unity project, branch
+  `backup/current-pipeline` — a full working client (persona, safety lexicon, intent
+  routing, hybrid retrieval, optional on‑device LLM). It targets the earlier v2 pack shape,
+  so use it as a behavioural reference and re‑point its data layer at the v1 schema above.
 
 ---
 
 ## Models
 
-Downloaded once by the client from the `app` endpoints above; keep the `.gguf` files in `app/data/`.
+Downloaded once by the client from the `app` endpoints above; keep the `.gguf` files in
+`app/data/`.
 
 ```bash
 cd app/data
@@ -115,12 +109,15 @@ curl -L -o LFM2.5-230M-Q4_K_M.gguf \
   "https://huggingface.co/unsloth/LFM2.5-230M-GGUF/resolve/main/LFM2.5-230M-Q4_K_M.gguf"
 ```
 
-If a model file is missing, its `manifest` reports `available: false` and `/health` omits it — the client then skips that feature gracefully.
+If a model file is missing its `manifest` reports `available: false` and `/health` omits it —
+the client then skips that feature gracefully.
 
 ---
 
 ## Notes
 
-- Both services enable permissive CORS for the Unity Editor / device.
-- `lesson-service` logs in once and reuses the token, retrying on 401/403.
-- Packs are cached 5 minutes per `(topic, readingLevel)`.
+- Permissive CORS for the Unity Editor / device.
+- The wrapper logs in once, reuses the token, and refreshes it on a 401/403.
+- Transport mirrors the spec (§2): 15 s connect/send, 30 s read (120 s for the pack),
+  retry with `2^attempt − 1` backoff on timeouts / connection errors / 5xx — never on a 409.
+- Credentials are read from the environment and are never logged or returned.

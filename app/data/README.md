@@ -1,4 +1,6 @@
-# Offline AI packs — "Building fair AI: Ethics by design"
+# Offline AI packs — "Building fair AI: Ethics by design" 
+
+#you need to change teacher name on personal based on teacher name from lesson
 
 Exactly what `GET /offline-ai/topics/{topicId}/pack?readingLevel={level}` returns.
 Rebuilt from the production dev database because the backend isn't deployed yet —

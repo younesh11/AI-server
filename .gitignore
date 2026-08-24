@@ -1,7 +1,18 @@
-# This repository tracks only the two backend services (app + lesson-service).
-# Everything else in this folder (Unity project, envs, zips, scratch) is excluded.
+# This repository tracks the backend services (app + lesson-service), the offline-chat
+# reference engine, and the integration docs. Everything else in this folder (Unity
+# project, envs, zips, scratch) is excluded.
 /*
 !/.gitignore
 !/README.md
+!/RETRIEVAL_CHAT_API.md
 !/app/
 !/lesson-service/
+!/offline-chat/
+
+# never commit these, even under a tracked directory
+*.gguf
+*.pyc
+__pycache__/
+.venv/
+.DS_Store
+/offline-chat/packs/

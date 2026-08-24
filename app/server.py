@@ -12,14 +12,15 @@ Put the pack files next to this script in ./packs/
 """
 
 from pathlib import Path
-from datetime import datetime, timezone
 import json
 import os
-import uuid
 
 from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+
+from retrieval_api import build_router, spec_error_handler
+from upstream import session, UPSTREAM, EMAIL, PASSWORD
 
 def _find_pack_dir() -> Path:
     """PACK_DIR env var wins; otherwise look for the usual folder names."""
@@ -46,92 +47,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-READING_LEVELS = {"low_reading_level", "mid_reading_level", "high_reading_level"}
-
-# in-memory record of "generation" jobs so the client's poll loop has something to talk to
-_generations: dict[str, dict] = {}
-
-
-def _manifest() -> dict:
-    path = PACK_DIR / "manifest.json"
-    if not path.exists():
-        raise HTTPException(500, f"manifest.json not found in {PACK_DIR}")
-    return json.loads(path.read_text())
+# The retrieval / extractive-chat pack API (RETRIEVAL_CHAT_API.md §3.1-3.4) is an
+# authenticated proxy over the real backend (see retrieval_api.py + upstream.py):
+# assigned topics, pack (200/304/409), generations, poll, readiness. Persona, intents
+# and the model manifests/artifacts below are this app's own assets, served locally.
+app.include_router(build_router())
+app.add_exception_handler(HTTPException, spec_error_handler)
 
 
-def _pack_path(reading_level: str) -> Path:
-    return PACK_DIR / f"pack-{reading_level}.json"
-
-
-def _pack_entry(reading_level: str) -> dict | None:
-    for p in _manifest().get("packs", []):
-        if p["readingLevel"] == reading_level:
-            return p
-    return None
-
-
-# ---------------------------------------------------------------------------
-# The endpoint that matters
-# ---------------------------------------------------------------------------
-@app.get("/offline-ai/topics/{topic_id}/pack")
-def get_pack(topic_id: str, readingLevel: str = Query(...)):
-    if readingLevel not in READING_LEVELS:
-        raise HTTPException(400, f"unknown readingLevel: {readingLevel}")
-
-    path = _pack_path(readingLevel)
-    if not path.exists():
-        raise HTTPException(404, f"no pack for {readingLevel}")
-
-    raw = path.read_bytes()          # verbatim - do NOT json.loads/dumps
-
-    entry = _pack_entry(readingLevel) or {}
-    headers = {
-        "Content-Type": "application/json",
-        "Content-Length": str(len(raw)),
-        "X-Pack-Checksum": entry.get("packChecksumSha256", ""),
-        "Cache-Control": "public, max-age=86400",
-    }
-    return Response(content=raw, media_type="application/json", headers=headers)
-
-
-# ---------------------------------------------------------------------------
-# Supporting endpoints the client calls first
-# ---------------------------------------------------------------------------
-@app.get("/offline-ai/topics/{topic_id}/readiness")
-def readiness(topic_id: str, readingLevel: str = Query(...)):
-    entry = _pack_entry(readingLevel)
-    ready = entry is not None and _pack_path(readingLevel).exists()
-    return {
-        "topicId": topic_id,
-        "readingLevel": readingLevel,
-        "ready": ready,
-        "packChecksumSha256": (entry or {}).get("packChecksumSha256"),
-        "bytes": (entry or {}).get("bytes"),
-        "documents": (entry or {}).get("documents"),
-        "contentVersion": _manifest().get("contentVersion"),
-    }
-
-
-@app.post("/offline-ai/topics/{topic_id}/generations")
-def create_generation(topic_id: str, body: dict | None = None):
-    gid = str(uuid.uuid4())
-    _generations[gid] = {
-        "generationId": gid,
-        "topicId": topic_id,
-        "readingLevel": (body or {}).get("readingLevel", "high_reading_level"),
-        "status": "completed",          # mock: packs already exist
-        "progress": 1.0,
-        "createdAt": datetime.now(timezone.utc).isoformat(),
-    }
-    return _generations[gid]
-
-
-@app.get("/offline-ai/generations/{generation_id}")
-def get_generation(generation_id: str):
-    gen = _generations.get(generation_id)
-    if not gen:
-        raise HTTPException(404, "unknown generation")
-    return gen
+# The pack / generations / readiness endpoints live in retrieval_api.py (wired in
+# above via build_router) so they can implement the full 200/304/409 + ETag contract.
 
 
 # ---------------------------------------------------------------------------
@@ -250,23 +175,16 @@ def answer_manifest():
     }
 
 
-@app.get("/offline-ai/topics")
-def list_topics():
-    m = _manifest()
-    return {
-        "topics": [{
-            "topicId": m.get("topicId"),
-            "topicTitle": m.get("topicTitle"),
-            "readingLevels": [p["readingLevel"] for p in m.get("packs", [])],
-        }]
-    }
+# /offline-ai/topics (assigned lessons) is proxied to the backend by retrieval_api.py.
 
 
 @app.get("/health")
 def health():
     return {
         "ok": True,
-        "packsFound":    sorted(p.name for p in PACK_DIR.glob("pack-*.json")),
+        "upstream":      UPSTREAM,
+        "credentials":   bool(EMAIL and PASSWORD),
+        "authenticated": session.authenticated,
         "personasFound": sorted(p.name for p in PACK_DIR.glob("persona-*.json")),
         "intentsFound":  sorted(p.name for p in PACK_DIR.glob("intents-*.json")),
         "embedModel":    (_embed_model_path().name if _embed_model_path() else None),

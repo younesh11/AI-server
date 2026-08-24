@@ -48,7 +48,7 @@
       "intent": "FollowUp",
       "phrases": ["why", "how", "tell me more", "more", "and", "so", "then", "what else",
                   "go on", "continue", "keep going", "whats next", "anything else",
-                  "and then", "say more"]
+                  "and then", "say more", "explain more", "explain further", "more please"]
     },
     {
       "intent": "Example",
